@@ -1,0 +1,43 @@
+[package]
+name = "agenda"
+version = "0.1.0"
+description = "A desktop planner for students"
+authors = ["tterrag5"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "agenda_lib"
+# Desktop only: staticlib/cdylib are for iOS/Android builds and add ~1 GB per build.
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.41.1", features = ["bundled"] }
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-opener = "2.7.2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+chrono = { version = "0.4.38", default-features = false, features = ["clock", "std"] }
+tauri-plugin-notification = "2"
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust", "windows-native", "apple-native"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+webpki-roots = "0.26"
+base64 = "0.22"
+ureq = { version = "2", features = ["json"] }
+ring = "0.17"
+tauri-plugin-updater = "2"
+
+[dev-dependencies]
+chrono-tz = "0.10"
+tempfile = "3.27.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+notify-rust = "4.19"
+# Same version Tauri already uses; only for the font-DPI fix in lib.rs.
+gtk = "0.18"

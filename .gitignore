@@ -1,0 +1,15 @@
+# Personal files, secrets and local notes stay on this machine.
+local/
+CLAUDE.md
+.env
+*.env
+*.key
+
+# Build output
+node_modules/
+frontend/dist/
+src-tauri/target/
+src-tauri/gen/
+result
+result-*
+*.tsbuildinfo
