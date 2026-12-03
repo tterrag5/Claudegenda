@@ -186,6 +186,7 @@ textarea {
   min-height: 0;
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr) 310px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -500,6 +501,7 @@ textarea {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -582,18 +584,6 @@ textarea {
   text-align: center;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--border);
-}
-
-/* Day Detail Panel */
-.day-detail {
-  background: var(--card-2);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  /* Fixed height so the month grid above never resizes with the day's item count. */
-  flex-shrink: 0;
-  height: 128px;
-  overflow-y: auto;
 }
 
 /* Schedule List & Timeline */
@@ -715,6 +705,7 @@ textarea {
   min-height: 0;
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 .settings-nav {
   border-right: 1px solid var(--border);
@@ -722,6 +713,8 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
 }
 .settings-nav button {
   text-align: left;
@@ -956,6 +949,7 @@ textarea {
 .chat-main {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }

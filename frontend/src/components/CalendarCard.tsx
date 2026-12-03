@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Group, ScheduleItem, Task } from '../types';
 import {
   addDaysIso,
-  fmtDateNice,
   fmtTime,
   formatIsoDate,
   parseIsoDate,
@@ -20,10 +19,8 @@ interface CalendarCardProps {
   groups: Group[];
   selectedDate: string;
   onSelectDate: (iso: string) => void;
-  onToggleTask: (id: string, completed: boolean) => void;
   onEditTask: (task: Task) => void;
   onEditSchedule: (item: ScheduleItem) => void;
-  onAddToDate: (iso: string) => void;
   /** `'all'` or a group id; shared with the task list. */
   groupFilter: string;
   onGroupFilter: (value: string) => void;
@@ -36,10 +33,8 @@ export function CalendarCard({
   groups,
   selectedDate,
   onSelectDate,
-  onToggleTask,
   onEditTask,
   onEditSchedule,
-  onAddToDate,
   groupFilter,
   onGroupFilter: setGroupFilter,
 }: CalendarCardProps) {
@@ -135,9 +130,6 @@ export function CalendarCard({
     view === 'month'
       ? cursorIso.slice(0, 7) === today.slice(0, 7)
       : weekData.days.some((d) => d.iso === today);
-
-  const selectedTasks = tasksForDate(filteredTasks, selectedDate);
-  const selectedSchedule = scheduleItemsForDate(filteredSchedule, selectedDate);
 
   return (
     <div className="card" style={{ flex: 1, gap: 10 }}>
@@ -237,7 +229,7 @@ export function CalendarCard({
                   open: () => onEditTask(t),
                 })),
               ];
-              const maxShow = 3;
+              const maxShow = 4;
               const extra = chips.length - maxShow;
               return (
                 <div
@@ -311,7 +303,7 @@ export function CalendarCard({
                     </span>
                   ))}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, overflowY: 'auto' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minHeight: 0, overflowY: 'auto' }}>
                   {daySched.map((s) => (
                     <div
                       key={`${s.id}-${d.iso}`}
@@ -361,99 +353,6 @@ export function CalendarCard({
           })}
         </div>
       )}
-
-      {/* Selected Day Detail Bar */}
-      <div className="day-detail">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 6,
-          }}
-        >
-          <span style={{ fontWeight: 700, fontSize: 12.5 }}>
-            {fmtDateNice(selectedDate)}
-            {selectedDate === today ? ' (Today)' : ''}
-            {dayTagsForDate(filteredSchedule, selectedDate).map((t) => (
-              <span key={t.id} className="day-tag" title={t.title}>
-                {t.title}
-              </span>
-            ))}
-          </span>
-          <button
-            className="btn"
-            style={{ padding: '3px 8px', fontSize: 11.5 }}
-            onClick={() => onAddToDate(selectedDate)}
-          >
-            <Plus size={12} /> Add to day
-          </button>
-        </div>
-
-        {selectedSchedule.length === 0 && selectedTasks.length === 0 ? (
-          <div style={{ fontSize: 12, color: 'var(--muted)' }}>Nothing scheduled on this day.</div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {selectedSchedule.map((s) => (
-              <div
-                key={s.id}
-                onClick={() => onEditSchedule(s)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 12,
-                  cursor: 'pointer',
-                  padding: '2px 4px',
-                  borderRadius: 5,
-                }}
-              >
-                <span
-                  className="dot"
-                  style={{
-                    background:
-                      (s.groupId && groupMap.get(s.groupId)?.color) || 'var(--accent)',
-                  }}
-                />
-                <span style={{ color: 'var(--muted)', flexShrink: 0 }}>
-                  {s.startTime ? `${fmtTime(s.startTime)}–${fmtTime(s.endTime)}` : 'All day'}
-                </span>
-                <span style={{ fontWeight: 500 }}>{s.title}</span>
-              </div>
-            ))}
-            {selectedTasks.map((t) => (
-              <div
-                key={t.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 12,
-                  padding: '2px 4px',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={t.completed}
-                  onChange={(e) => onToggleTask(t.id, e.target.checked)}
-                  style={{ accentColor: 'var(--accent)', cursor: 'pointer' }}
-                />
-                <span
-                  onClick={() => onEditTask(t)}
-                  style={{
-                    cursor: 'pointer',
-                    textDecoration: t.completed ? 'line-through' : 'none',
-                    opacity: t.completed ? 0.6 : 1,
-                  }}
-                >
-                  {t.title}
-                  {t.startTime ? ` · ${fmtTime(t.startTime)}` : ''}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }

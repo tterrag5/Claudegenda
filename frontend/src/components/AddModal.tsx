@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Sparkles, Trash2, X } from 'lucide-react';
 import type { Group, ScheduleItem, Task } from '../types';
 import { addDaysIso, todayIso } from '../utils';
+import { useClampScroll } from '../useClampScroll';
 import { Select } from './Select';
 
 interface AddModalProps {
@@ -45,6 +46,8 @@ export function AddModal({
 }: AddModalProps) {
   const today = todayIso();
   const isEditing = Boolean(editingTask || editingSchedule);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  useClampScroll(bodyRef);
 
   const [itemKind, setItemKind] = useState<'task' | 'event'>(
     editingSchedule ? 'event' : 'task',
@@ -171,7 +174,7 @@ export function AddModal({
           </button>
         </div>
 
-        <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="modal-body" ref={bodyRef} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {(
             <>
               {(

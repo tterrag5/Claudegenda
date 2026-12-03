@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { Group, Task } from '../types';
 import { daysBetweenIso, fmtDateNice, fmtTime, nextRepeatIso, todayIso, weekdayShort } from '../utils';
+import { useClampScroll } from '../useClampScroll';
 
 interface TodayCardProps {
   tasks: Task[];
@@ -118,14 +119,7 @@ export function TodayCard({ tasks, groups, groupFilter, onToggleTask, onEditTask
 
   const openCount = openTasks.length;
 
-  // When a section closes and the list gets shorter, WebKit keeps the old scroll offset even
-  // after the scrollbar is gone, hiding the top with no way back. Pull it back into range.
-  useLayoutEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const max = Math.max(0, el.scrollHeight - el.clientHeight);
-    if (el.scrollTop > max) el.scrollTop = max;
-  });
+  useClampScroll(scrollRef);
 
   const row = (t: Task, when?: { text: string; tone?: 'danger' | 'accent' }) => {
     const grp = t.groupId ? groupMap.get(t.groupId) : undefined;

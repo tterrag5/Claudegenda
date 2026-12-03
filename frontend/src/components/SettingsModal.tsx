@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type {
   Account,
@@ -13,6 +13,7 @@ import type {
   ScheduleItem,
 } from '../types';
 import { api, isTauri } from '../api';
+import { useClampScroll } from '../useClampScroll';
 import { Select } from './Select';
 
 export type SettingsTab = 'general' | 'groups' | 'ai' | 'feeds' | 'email' | 'checks';
@@ -48,6 +49,8 @@ export function SettingsModal({
 }: SettingsModalProps) {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [statusMsg, setStatusMsg] = useState('');
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  useClampScroll(bodyRef);
 
   // General
   const [autostart, setAutostart] = useState(false);
@@ -249,7 +252,7 @@ export function SettingsModal({
             ))}
           </nav>
 
-          <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="modal-body" key={tab} ref={bodyRef}>
             {tab === 'general' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

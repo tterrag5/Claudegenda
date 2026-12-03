@@ -374,15 +374,8 @@ export function App() {
             groups={groups}
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
-            onToggleTask={handleToggleTask}
             onEditTask={(t) => setViewing({ task: t })}
             onEditSchedule={(s) => setViewing({ schedule: s })}
-            onAddToDate={(iso) => {
-              setEditingTask(null);
-              setEditingSchedule(null);
-              setAddDate(iso);
-              setAddOpen(true);
-            }}
           />
         </section>
 

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { ChatTurn, FileTextPayload, ImageDataPayload, Proposal } from '../types';
 import { encodeImageForAi, extractPdfText } from '../utils';
+import { useClampScroll } from '../useClampScroll';
 import { api, listenEvent } from '../api';
 
 /** The one conversation with the AI: Ask AI and Review both use it. Lives in App while Agenda runs. */
@@ -180,6 +181,12 @@ export function ChatWindow({
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const boxRef = useRef<HTMLTextAreaElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const threadRef = useRef<HTMLDivElement | null>(null);
+  const sideRef = useRef<HTMLDivElement | null>(null);
+  useClampScroll(listRef);
+  useClampScroll(threadRef);
+  useClampScroll(sideRef);
   const { history, proposals, selected, files, pending } = session;
 
   useEffect(() => {
@@ -382,7 +389,7 @@ export function ChatWindow({
             >
               <MessageSquarePlus size={13} /> New chat
             </button>
-            <div className="chat-list-items">
+            <div className="chat-list-items" ref={listRef}>
               {chats
                 .filter((c) => !isEmptyChat(c) || c.id === session.id)
                 .map((c) => (
@@ -428,7 +435,7 @@ export function ChatWindow({
             </div>
           </nav>
           <div className="chat-main">
-            <div className="chat-thread">
+            <div className="chat-thread" ref={threadRef}>
               {history.length === 0 && !working && (
                 <div className="chat-empty">
                   <div style={{ fontWeight: 700, fontSize: 15 }}>What do you need?</div>
@@ -591,7 +598,7 @@ export function ChatWindow({
                 {proposals.length > 0 ? `${chosen.length}/${proposals.length}` : ''}
               </span>
             </div>
-            <div className="chat-side-list">
+            <div className="chat-side-list" ref={sideRef}>
               {proposals.length === 0 ? (
                 <div style={{ fontSize: 12.5, color: 'var(--muted)', padding: 4 }}>
                   Nothing yet. What the AI wants to add, change or delete shows up here for you to tick.

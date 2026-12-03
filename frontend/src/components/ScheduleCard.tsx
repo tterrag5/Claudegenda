@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Bell, ChevronLeft, ChevronRight, Repeat, Sparkles } from 'lucide-react';
 import type { Group, ScheduleItem, Suggestion, Task } from '../types';
 import {
@@ -13,6 +13,7 @@ import {
   tasksForDate,
   todayIso,
 } from '../utils';
+import { useClampScroll } from '../useClampScroll';
 
 interface ScheduleCardProps {
   dateIso: string;
@@ -128,6 +129,15 @@ export function ScheduleCard({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const firstStart = timedEntries.length ? Math.min(...timedEntries.map((e) => hmToMin(e.startTime))) : null;
+
+  // Reset scroll to the top when opening or switching days in List view, and clamp after any
+  // render so WebKit doesn't keep an out-of-range scrollTop when content shrinks.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (mode === 'list') el.scrollTop = 0;
+  }, [mode, dateIso]);
+  useClampScroll(scrollRef);
 
   // The timeline covers the whole day; open it just before the first event, or around now on
   // today (whichever is earlier), else at 7 AM.
@@ -262,7 +272,7 @@ export function ScheduleCard({
         </div>
       )}
 
-      <div className="card-scroll" ref={scrollRef}>
+      <div className="card-scroll" key={mode} ref={scrollRef}>
         {mode === 'list' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {entries.length === 0 && dayPlans.length === 0 ? (
